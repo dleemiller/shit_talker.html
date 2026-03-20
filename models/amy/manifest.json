@@ -1,0 +1,13 @@
+{
+  "name": "Amy (US English, Medium)",
+  "backend": "piper",
+  "files": {
+    "onnx": "model.onnx",
+    "config": "model.onnx.json"
+  },
+  "sample_rate": 22050,
+  "language": "en-us",
+  "voices": [
+    {"id": 0, "name": "Amy"}
+  ]
+}

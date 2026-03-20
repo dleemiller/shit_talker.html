@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shit Talker v1.3</title>
+<style>
+/* ===== Win95 Base ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #c0c0c0;
+  font-family: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  color: #000;
+  user-select: none;
+  padding: 4px;
+  -webkit-font-smoothing: none;
+}
+
+/* ===== Win95 Button ===== */
+button, .btn {
+  background: #c0c0c0;
+  border: none;
+  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff,
+              inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;
+  padding: 3px 5px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  min-height: 24px;
+  white-space: nowrap;
+  outline: none;
+}
+
+button:active, .btn:active {
+  box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #fff,
+              inset 2px 2px 0 #808080, inset -2px -2px 0 #dfdfdf;
+  padding: 3px 4px 1px 6px;
+}
+
+button:disabled {
+  color: #808080;
+  text-shadow: 1px 1px 0 #fff;
+}
+
+/* ===== Win95 Containers ===== */
+.sunken {
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #fff;
+}
+
+.group-box {
+  border: 2px groove #808080;
+  box-shadow: inset 1px 1px 0 #fff;
+  padding: 4px;
+  margin: 1px;
+}
+
+.group-box legend {
+  padding: 0 3px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* ===== Title Bar ===== */
+.title-bar {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #fff;
+  font-weight: bold;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.title-bar-text { font-size: 11px; }
+
+.title-bar-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.title-bar-controls button {
+  min-width: 16px;
+  min-height: 14px;
+  padding: 0 2px;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+/* ===== Menu Bar ===== */
+.menu-bar {
+  display: flex;
+  gap: 0;
+  padding: 1px 0;
+  border-bottom: 1px solid #808080;
+  margin-bottom: 2px;
+  background: #c0c0c0;
+}
+
+.menu-bar button {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 1px 6px;
+  font-size: 11px;
+  min-height: 16px;
+}
+
+.menu-bar button:hover {
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #fff;
+}
+
+.menu-bar button:active {
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff;
+}
+
+/* Separator bar */
+.menu-sep {
+  border: none;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+  width: 0;
+  margin: 1px 2px;
+}
+
+/* ===== Window Frame ===== */
+.window {
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  background: #c0c0c0;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.window-body {
+  padding: 2px 3px;
+}
+
+/* ===== Text Input ===== */
+input[type="text"], select {
+  background: #fff;
+  border: none;
+  box-shadow: inset -1px -1px 0 #fff, inset 1px 1px 0 #808080;
+  padding: 1px 3px;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+  height: 24px;
+}
+
+/* Black background inputs (original Win95 style) */
+.black-input {
+  background: #000 !important;
+  color: #00ff00;
+  font-family: "Fixedsys", "Courier New", monospace;
+  font-size: 12px;
+}
+
+select { min-width: 100px; }
+
+/* ===== Layout rows ===== */
+.text-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 2px;
+  flex-wrap: wrap;
+}
+
+.text-row input[type="text"] { flex: 0 0 auto; }
+
+/* 2-column CSS grid: top row shares height, bottom row shares height */
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  grid-template-rows: auto 1fr;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Ensure fieldsets in grid stretch their content to fill */
+.two-col-grid > fieldset {
+  display: flex;
+  flex-direction: column;
+}
+
+.two-col-grid > fieldset > .questions-grid,
+.two-col-grid > fieldset > .statements-grid {
+  flex: 1;
+}
+
+/* Questions grid: 4 cols x 2 rows, stretches to fill parent height */
+.questions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  height: 100%;
+}
+
+/* Statements grid: 3 cols × 4 rows */
+.statements-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+/* Split cell: two buttons sharing one grid cell */
+.split-cell {
+  display: flex;
+  gap: 0;
+}
+
+.split-cell button {
+  flex: 1;
+  min-width: 0;
+}
+
+.statements-grid button,
+.questions-grid button {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  padding: 3px 2px;
+}
+
+/* "This:" insults grid — single column */
+.this-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.this-grid button {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  padding: 3px 4px;
+}
+
+/* ===== Main body: 2 main columns + right sidebar ===== */
+.main-body {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+/* Center column: two sub-columns at top */
+.center-split {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1px;
+}
+
+/* Phrase columns */
+.phrase-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.phrase-col button {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  padding: 3px 3px;
+  min-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right sidebar */
+.right-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 100px;
+  max-width: 115px;
+}
+
+.right-sidebar button {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  padding: 3px 2px;
+  min-height: 24px;
+}
+
+.right-sidebar .sidebar-label {
+  font-size: 13px;
+  font-weight: bold;
+  padding: 2px 0 0 0;
+}
+
+/* Quick Box items: textarea above, "Say it..." button below */
+.quick-box-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0;
+}
+
+.quick-box-textarea {
+  width: 100%;
+  height: 60px;
+  resize: none;
+  border: none;
+  box-shadow: inset -1px -1px 0 #fff, inset 1px 1px 0 #808080;
+  padding: 2px 3px;
+  font-size: 11px;
+  outline: none;
+}
+
+.quick-box-item button {
+  width: 100%;
+}
+
+/* ===== Status Bar ===== */
+.status-bar {
+  display: flex;
+  gap: 2px;
+  padding: 1px;
+  margin-top: 2px;
+}
+
+.status-bar-field {
+  box-shadow: inset -1px -1px 0 #fff, inset 1px 1px 0 #808080;
+  padding: 1px 3px;
+  flex: 1;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Model Loader ===== */
+.model-loader {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.model-loader label { font-weight: bold; font-size: 11px; }
+
+/* ===== Options Panel ===== */
+.options-panel { display: none; margin-bottom: 2px; }
+.options-panel.visible { display: block; }
+
+.options-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.options-row label { min-width: 70px; }
+input[type="range"] { width: 100px; }
+
+/* ===== Loading Overlay ===== */
+.loading-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(192,192,192,0.9);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loading-overlay.visible { display: flex; }
+
+.progress-bar-outer {
+  width: 300px;
+  height: 20px;
+  box-shadow: inset -1px -1px 0 #fff, inset 1px 1px 0 #808080;
+  background: #fff;
+  overflow: hidden;
+}
+
+.progress-bar-inner {
+  height: 100%;
+  background: #000080;
+  width: 0%;
+  transition: width 0.2s;
+}
+
+/* ===== Dialogs ===== */
+.dialog-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-overlay.visible { display: flex; }
+
+.dialog {
+  border-top: 2px solid #fff;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  background: #c0c0c0;
+  padding: 0;
+  min-width: 300px;
+}
+
+.dialog .title-bar { cursor: default; }
+.dialog-body { padding: 16px; text-align: center; }
+.dialog-body p { margin: 4px 0; }
+.dialog-buttons { display: flex; justify-content: center; padding: 8px; }
+.dialog-buttons button { min-width: 75px; }
+
+.bold { font-weight: bold; }
+
+/* ===== Responsive: Mobile ===== */
+@media (max-width: 500px) {
+  body { padding: 0; font-size: 12px; }
+
+  .window { max-width: 100%; border: none; }
+  .window-body { padding: 2px; }
+
+  .top-section { flex-direction: column; }
+
+  .main-body { flex-direction: column; }
+
+  .phrase-col button {
+    white-space: normal;
+    min-height: 32px;
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  .right-sidebar {
+    flex-direction: column;
+    min-width: unset;
+    max-width: unset;
+  }
+
+  .right-sidebar button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+
+  .questions-grid button,
+  .statements-grid button,
+  .this-grid button {
+    min-height: 32px;
+    font-size: 12px;
+    padding: 4px;
+  }
+
+  .text-row { flex-wrap: wrap; }
+  .text-row input[type="text"] { width: 100% !important; flex: 1 1 100% !important; }
+
+  .model-loader { font-size: 12px; }
+  .model-loader select,
+  .model-loader button { font-size: 12px; min-height: 32px; }
+
+  .menu-bar button { font-size: 12px; padding: 4px 8px; }
+
+  .status-bar-field { font-size: 12px; }
+
+  .quick-box-row input { height: 28px; font-size: 12px; }
+  .quick-box-row button { min-height: 28px; font-size: 12px; }
+}
+
+/* ===== Responsive: Tablet ===== */
+@media (max-width: 780px) and (min-width: 501px) {
+  .phrase-col button {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .right-sidebar { min-width: 100px; }
+
+  .main-body { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== MAIN WINDOW ===== -->
+<div class="window" id="mainWindow">
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <span class="title-bar-text">Shit talker 1.3 &nbsp; by:claude</span>
+    <div class="title-bar-controls">
+      <button onclick="showAbout()" title="About">?</button>
+      <button onclick="window.close()" title="Close">X</button>
+    </div>
+  </div>
+
+  <!-- Menu Bar (matches original: About | Options | Restart DocTalker | Quit Shit-Talker) -->
+  <div class="menu-bar">
+    <button onclick="showAbout()">About</button>
+    <div class="menu-sep"></div>
+    <button onclick="toggleOptions()">Options</button>
+    <div class="menu-sep"></div>
+    <button onclick="restartTTS()">Restart DocTalker</button>
+    <div class="menu-sep"></div>
+    <button onclick="window.close()">Quit Shit-Talker</button>
+  </div>
+
+  <div class="window-body">
+    <!-- Options Panel (hidden by default) -->
+    <div class="options-panel" id="optionsPanel">
+      <fieldset class="group-box">
+        <legend>TTS Options</legend>
+        <div class="options-row">
+          <label>Speed:</label>
+          <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+          <span id="speedValue">1.0</span>
+        </div>
+        <div class="options-row">
+          <label>Noise Scale:</label>
+          <input type="range" id="noiseSlider" min="0.0" max="1.5" step="0.05" value="0.667">
+          <span id="noiseValue">0.667</span>
+        </div>
+        <div class="options-row">
+          <label>Noise W:</label>
+          <input type="range" id="noiseWSlider" min="0.0" max="1.5" step="0.05" value="0.8">
+          <span id="noiseWValue">0.8</span>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Model Loader row (compact) -->
+    <div class="model-loader">
+      <label>Model:</label>
+      <select id="serverModelSelect" onchange="onServerModelSelect()" style="min-width:280px; height:20px;">
+        <option value="">-- Select from server --</option>
+      </select>
+      <span style="color:#808080;">or</span>
+      <button onclick="document.getElementById('modelPicker').click()">Browse...</button>
+      <input type="file" id="modelPicker" multiple webkitdirectory style="display:none" onchange="handleModelFiles(this.files)">
+      <span id="modelName" style="color:#808080;">(no model)</span>
+      <div style="flex:1"></div>
+      <label>Voice:</label>
+      <select id="voiceSelect" onchange="onVoiceChange()" disabled>
+        <option value="0">Default</option>
+      </select>
+    </div>
+
+    <!-- Row 1: Text Input Fields (black background inputs) -->
+    <div style="display:flex; gap:2px; margin-bottom:2px; align-items:center;">
+      <div style="flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:3px;">
+        <button onclick="speakTalkToName()">Hi, can I talk to</button>
+        <input type="text" id="talkToInput" class="black-input" style="width:120px;" placeholder="">
+        <button onclick="speakTalkTo()">Please?</button>
+      </div>
+      <div style="flex:1.5; min-width:0; display:flex; align-items:center; justify-content:center; gap:3px;">
+        <button onclick="speakThisIs()">This is/</button>
+        <button onclick="speakIm()">I'm</button>
+        <input type="text" id="thisIsInput" class="black-input" style="width:120px;" placeholder="">
+        <button onclick="randomInsult()" style="font-weight:bold; padding:3px 35px;">Jam radar!</button>
+      </div>
+      <div style="flex:0 0 115px; display:flex; align-items:center;">
+        <button onclick="window.close()" style="width:100%; text-align:center;">Exit</button>
+      </div>
+    </div>
+
+    <!-- Rows 2+3 combined: top grids + phrase columns | "This:" + sidebar on right -->
+    <div class="main-body">
+      <!-- Left two columns as a 2-col grid so top row shares height -->
+      <div class="two-col-grid">
+        <!-- Row 1, Col 1: Questions -->
+        <fieldset class="group-box">
+          <legend>Questions:</legend>
+          <div class="questions-grid">
+            <button onclick="speak(this)">Who?</button>
+            <button onclick="speak(this)">Where?</button>
+            <button onclick="speak(this)">When?</button>
+            <button onclick="speak(this)">Well?</button>
+            <button onclick="speak(this)">What?</button>
+            <button onclick="speak(this)">Why?</button>
+            <button onclick="speak(this)">How?</button>
+            <button onclick="speak(this)">Now?</button>
+          </div>
+        </fieldset>
+
+        <!-- Row 1, Col 2: Statements/responses -->
+        <fieldset class="group-box">
+          <legend>Statements/responses:</legend>
+          <div class="statements-grid">
+            <div class="split-cell">
+              <button onclick="speak(this)">Yes</button>
+              <button onclick="speak(this)">No</button>
+            </div>
+            <button onclick="speak(this)">I don't know</button>
+            <button onclick="speak(this)">Hello</button>
+            <button onclick="speak(this)">OK</button>
+            <button onclick="speak(this)">I think so.</button>
+            <button onclick="speak(this)">Goodbye</button>
+            <button onclick="speak(this)">Maybe</button>
+            <button onclick="speak(this)">That is nice.</button>
+            <button onclick="speak(this)">Thank you</button>
+            <button onclick="speak(this)">I will.</button>
+            <button onclick="speak(this)">Wow, cool.</button>
+            <button onclick="speak(this)">You're welcome</button>
+          </div>
+        </fieldset>
+
+        <!-- Row 2, Col 1: Phrase openers -->
+        <fieldset class="group-box">
+        <div class="phrase-col">
+          <button onclick="speak(this)">Hello, who is this?</button>
+          <button onclick="speak(this)">Hello, are you still there?</button>
+          <button onclick="speak(this)">Do you know what time it is?</button>
+          <button onclick="speak(this)">Do you have any dogs?</button>
+          <button onclick="speak(this)">Do you have any children?</button>
+          <button onclick="speak(this)">Do you have bikes?</button>
+          <button onclick="speak(this)">Don't you remember me?</button>
+          <button onclick="speak(this)">Do you dance?</button>
+          <button onclick="speak(this)">Can i come over?</button>
+          <button onclick="speak(this)">Can i talk to someone else?</button>
+          <button onclick="speak(this)">Are you busy tonight?</button>
+          <button onclick="speak(this)">Can we meet?</button>
+          <button onclick="speak(this)">Can i ask you a question?</button>
+          <button onclick="speak(this)">About how long does that take?</button>
+          <button onclick="speak(this)">Will you be there?</button>
+          <button onclick="speak(this)">Can i speak with a manager?</button>
+          <button onclick="speak(this)">What time are you open until?</button>
+          <button onclick="speak(this)">Is that OK?</button>
+          <button onclick="speakRandomName()">Is *random name* there?</button>
+        </div>
+        </fieldset>
+
+        <!-- Row 2, Col 2: Split phrases + single column -->
+        <fieldset class="group-box">
+          <div class="center-split">
+            <div class="phrase-col">
+              <button onclick="speak(this)">I just want to talk.</button>
+              <button onclick="speak(this)">I am confused</button>
+              <button onclick="speak(this)">I will be over soon.</button>
+              <button onclick="speak(this)">I need to talk to you.</button>
+              <button onclick="speak(this)">i have a cold</button>
+              <button onclick="speak(this)">I have about 6 myself.</button>
+              <button onclick="speak(this)">Why not?</button>
+            </div>
+            <div class="phrase-col">
+              <button onclick="speak(this)">Please calm down.</button>
+              <button onclick="speak(this)">Please do not shout.</button>
+              <button onclick="speak(this)">Please don't do that.</button>
+              <button onclick="speak(this)">Please say something.</button>
+              <button onclick="speak(this)">My car is broken.</button>
+              <button onclick="speak(this)">What did you call me?</button>
+              <button onclick="speak(this)">What did you say?</button>
+            </div>
+          </div>
+          <div class="phrase-col">
+            <button onclick="speak(this)">I have another question.</button>
+            <button onclick="speak(this)">Like to do something this weekend?</button>
+            <button onclick="speak(this)">Oh it is just a figure of speech.</button>
+            <button onclick="speak(this)">I was wondering if you could help me.</button>
+            <button onclick="speak(this)">I will call back tomorrow.</button>
+            <button onclick="speak(this)">I'm returning your phone call.</button>
+            <button onclick="speak(this)">Haa ha haaaa. that is funny</button>
+            <button onclick="speak(this)">Robots are very strong.</button>
+            <button onclick="speak(this)">I'm selling robot insurance.</button>
+            <button onclick="speak(this)">Send me some parts.</button>
+            <button onclick="speak(this)">There is a reason for all of this.</button>
+            <button onclick="speak(this)">I'm not joking around anymore.</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Right column: "This:" box + sidebar (spans full height) -->
+      <div style="display:flex; flex-direction:column; gap:2px; flex:0 0 auto; width:115px;">
+        <fieldset class="group-box">
+          <legend>This:</legend>
+          <div class="this-grid">
+            <button onclick="speak(this)">Fuck you!</button>
+            <button onclick="speak(this)">Shut up.</button>
+            <button onclick="speak(this)">Goodbye</button>
+            <button onclick="speak(this)">Asshole</button>
+            <button onclick="speak(this)">Eat my shit.</button>
+            <button onclick="speak(this)">Go to hell.</button>
+            <button onclick="speak({textContent:'Hey, monkey face!'})">Monkey face</button>
+            <button onclick="speak(this)">So what?</button>
+            <div style="height:4px;"></div>
+            <button onclick="randomInsult()" style="font-weight:bold;">Random Insult</button>
+            <button onclick="playSicko()" style="font-weight:bold;">Sicko noise</button>
+            <button onclick="playBuzzer()" style="font-weight:bold;">Quick Buzzer</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="group-box" style="flex:1;">
+          <legend>Quick Boxes:</legend>
+        <div class="right-sidebar">
+          <div class="quick-box-item">
+            <textarea id="qb1" class="black-input quick-box-textarea" rows="2"></textarea>
+            <button onclick="sayQuickBox(1)">Say it...</button>
+          </div>
+          <div class="quick-box-item">
+            <textarea id="qb2" class="black-input quick-box-textarea" rows="2"></textarea>
+            <button onclick="sayQuickBox(2)">Say it...</button>
+          </div>
+          <div class="quick-box-item">
+            <textarea id="qb3" class="black-input quick-box-textarea" rows="2"></textarea>
+            <button onclick="sayQuickBox(3)">Say it...</button>
+          </div>
+        </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- Hidden textInput preserved for JS compatibility -->
+    <input type="hidden" id="textInput" value="">
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-bar-field" id="statusText">Ready - Load a model to begin</div>
+    <div class="status-bar-field" style="flex:0 0 100px;" id="statusEngine">No Engine</div>
+  </div>
+</div>
+
+<!-- ===== ABOUT DIALOG ===== -->
+<div class="dialog-overlay" id="aboutDialog">
+  <div class="dialog">
+    <div class="title-bar">
+      <span class="title-bar-text">About Shit Talker</span>
+      <div class="title-bar-controls">
+        <button onclick="hideAbout()">X</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <p class="bold" style="font-size:14px;">Shit Talker v1.3</p>
+      <p style="margin-top:8px;">A tribute to the classic "Shit Talker v1.2 by Jaundice"</p>
+      <p>Windows 95 TTS prank-call app</p>
+      <p style="margin-top:8px;">Powered by Piper TTS + ONNX Runtime Web</p>
+      <p style="margin-top:8px; color:#808080;">Runs entirely in your browser. No server needed.</p>
+    </div>
+    <div class="dialog-buttons">
+      <button onclick="hideAbout()">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div style="font-size:14px; font-weight:bold;">Loading Model...</div>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar"></div>
+  </div>
+  <div id="loadingStatus">Please wait...</div>
+</div>
+
+<!-- ===== ONNX Runtime Web (from CDN) ===== -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js"></script>
+
+<script type="module">
+// ============================================================
+// PHONEMIZER (espeak-ng compiled to WASM, ~1.3MB from CDN)
+// ============================================================
+import { phonemize as espeakPhonemize } from 'https://cdn.jsdelivr.net/npm/phonemizer';
+
+let phonemizerReady = false;
+// Warm up the phonemizer (loads WASM)
+espeakPhonemize('test', 'en-us').then(() => {
+  phonemizerReady = true;
+  console.log('Phonemizer ready');
+}).catch(e => console.warn('Phonemizer init failed:', e));
+
+// ============================================================
+// PRECOMPUTED PHONEMES (placeholder — generate with tools/generate_phonemes.py)
+// Keys are phrase text, values are arrays of phoneme IDs
+// ============================================================
+const PRECOMPUTED_PHONEMES = {};
+
+// ============================================================
+// SOUND EFFECTS (base64 encoded)
+// These are procedurally generated since we have no wav files yet
+// ============================================================
+const SFX = {
+  sicko: null,
+  buzzer: null
+};
+
+// Generate simple sound effects procedurally
+function generateSFX() {
+  const audioCtx = getAudioContext();
+  if (!audioCtx) return;
+
+  // Sicko noise: a descending "boing" sound
+  const sickoRate = 22050;
+  const sickoDur = 0.8;
+  const sickoLen = Math.floor(sickoRate * sickoDur);
+  const sickoData = new Float32Array(sickoLen);
+  for (let i = 0; i < sickoLen; i++) {
+    const t = i / sickoRate;
+    const freq = 800 * Math.exp(-3 * t);
+    const env = Math.exp(-2 * t);
+    sickoData[i] = env * (
+      0.5 * Math.sin(2 * Math.PI * freq * t) +
+      0.3 * Math.sin(2 * Math.PI * freq * 1.5 * t) +
+      0.2 * Math.sin(2 * Math.PI * freq * 0.5 * t + Math.sin(12 * t) * 3)
+    );
+  }
+  SFX.sicko = { samples: sickoData, sampleRate: sickoRate };
+
+  // Buzzer: harsh square-ish wave
+  const buzzRate = 22050;
+  const buzzDur = 0.5;
+  const buzzLen = Math.floor(buzzRate * buzzDur);
+  const buzzData = new Float32Array(buzzLen);
+  for (let i = 0; i < buzzLen; i++) {
+    const t = i / buzzRate;
+    const env = t < 0.02 ? t / 0.02 : (t > buzzDur - 0.02 ? (buzzDur - t) / 0.02 : 1.0);
+    buzzData[i] = env * 0.4 * (
+      Math.sign(Math.sin(2 * Math.PI * 150 * t)) * 0.6 +
+      Math.sign(Math.sin(2 * Math.PI * 200 * t)) * 0.4
+    );
+  }
+  SFX.buzzer = { samples: buzzData, sampleRate: buzzRate };
+}
+
+// ============================================================
+// AUDIO PLAYBACK (Web Audio API)
+// ============================================================
+let audioContext = null;
+let currentSource = null;
+
+function getAudioContext() {
+  if (!audioContext) {
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+      setStatus('Web Audio API not supported');
+      return null;
+    }
+  }
+  // Resume if suspended (autoplay policy)
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+  return audioContext;
+}
+
+function playAudio(samples, sampleRate) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  // Stop any currently playing audio
+  if (currentSource) {
+    try { currentSource.stop(); } catch(e) {}
+  }
+
+  const buffer = ctx.createBuffer(1, samples.length, sampleRate);
+  buffer.getChannelData(0).set(samples);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(ctx.destination);
+  source.onended = () => { currentSource = null; };
+  currentSource = source;
+  source.start();
+}
+
+function stopSpeaking() {
+  if (currentSource) {
+    try { currentSource.stop(); } catch(e) {}
+    currentSource = null;
+  }
+  setStatus('Stopped');
+}
+
+// ============================================================
+// TTS BACKEND INTERFACE
+// ============================================================
+class TTSBackend {
+  async load(manifest, files) { throw new Error('not implemented'); }
+  async synthesize(text, voiceId = 0) { throw new Error('not implemented'); }
+  getVoices() { throw new Error('not implemented'); }
+  dispose() {}
+}
+
+// ============================================================
+// PIPER BACKEND
+// ============================================================
+class PiperBackend extends TTSBackend {
+  constructor() {
+    super();
+    this.session = null;
+    this.config = null;
+    this.phonemeMap = null;
+    this.sampleRate = 22050;
+  }
+
+  async load(manifest, files) {
+    // Parse config
+    const configText = new TextDecoder().decode(files.config);
+    this.config = JSON.parse(configText);
+    this.phonemeMap = this.config.phoneme_id_map;
+    this.sampleRate = (this.config.audio && this.config.audio.sample_rate) || manifest.sample_rate || 22050;
+
+    // Create ONNX session
+    setStatus('Creating ONNX inference session...');
+    const onnxBuffer = files.onnx;
+    this.session = await ort.InferenceSession.create(onnxBuffer, {
+      executionProviders: ['wasm'],
+      graphOptimizationLevel: 'all'
+    });
+    setStatus('Model loaded successfully');
+  }
+
+  async phonemize(text) {
+    // Check precomputed first
+    if (PRECOMPUTED_PHONEMES[text]) {
+      return PRECOMPUTED_PHONEMES[text];
+    }
+
+    // Use espeak phonemizer for proper IPA
+    if (phonemizerReady) {
+      try {
+        const ipaResults = await espeakPhonemize(text, 'en-us');
+        const ipa = ipaResults.join(' ');
+        return this._ipaToIds(ipa);
+      } catch (e) {
+        console.warn('Phonemizer failed, falling back to char map:', e);
+      }
+    }
+
+    // Last resort fallback: char-by-char
+    return this._charMapFallback(text);
+  }
+
+  // Convert IPA string from espeak into phoneme IDs using phoneme_id_map
+  _ipaToIds(ipa) {
+    const map = this.phonemeMap;
+    if (!map) return [];
+
+    const ids = [];
+
+    // BOS
+    if (map['^']) ids.push(...map['^']);
+
+    // Walk through IPA string, trying longest match first
+    const chars = [...ipa]; // proper Unicode iteration
+    for (let i = 0; i < chars.length; i++) {
+      // Try 2-char sequences first (for combining marks / digraphs)
+      let matched = false;
+      if (i + 1 < chars.length) {
+        const digraph = chars[i] + chars[i + 1];
+        if (map[digraph]) {
+          ids.push(...map[digraph]);
+          if (map['_']) ids.push(...map['_']); // PAD
+          i++;
+          matched = true;
+        }
+      }
+      if (!matched) {
+        const ch = chars[i];
+        if (map[ch]) {
+          ids.push(...map[ch]);
+          if (map['_']) ids.push(...map['_']); // PAD
+        }
+        // Skip unknown chars silently
+      }
+    }
+
+    // EOS
+    if (map['$']) ids.push(...map['$']);
+
+    return ids;
+  }
+
+  _charMapFallback(text) {
+    const map = this.phonemeMap;
+    if (!map) return [];
+
+    const ids = [];
+
+    // BOS
+    if (map['^']) ids.push(...map['^']);
+
+    const lower = text.toLowerCase();
+    for (const ch of lower) {
+      if (map[ch]) {
+        ids.push(...map[ch]);
+      } else if (ch === ' ' && map[' ']) {
+        ids.push(...map[' ']);
+      }
+      if (map['_']) ids.push(...map['_']);
+    }
+
+    // EOS
+    if (map['$']) ids.push(...map['$']);
+
+    return ids;
+  }
+
+  async synthesize(text, voiceId = 0) {
+    if (!this.session) throw new Error('Model not loaded');
+
+    const phonemeIds = await this.phonemize(text);
+    if (phonemeIds.length === 0) {
+      throw new Error('No phoneme IDs generated for text');
+    }
+
+    // Get TTS settings from UI
+    const lengthScale = parseFloat(document.getElementById('speedSlider').value);
+    const noiseScale = parseFloat(document.getElementById('noiseSlider').value);
+    const noiseW = parseFloat(document.getElementById('noiseWSlider').value);
+
+    // Build input tensors
+    const feeds = {
+      input: new ort.Tensor('int64', BigInt64Array.from(phonemeIds.map(BigInt)), [1, phonemeIds.length]),
+      input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(phonemeIds.length)]), [1]),
+      scales: new ort.Tensor('float32', Float32Array.from([noiseScale, lengthScale, noiseW]), [3]),
+    };
+
+    // Add speaker ID for multi-speaker models
+    if (this.config.num_speakers && this.config.num_speakers > 1) {
+      feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(voiceId)]), [1]);
+    }
+
+    // Run inference
+    const result = await this.session.run(feeds);
+    const audio = result.output.data; // Float32Array
+
+    return { samples: new Float32Array(audio), sampleRate: this.sampleRate };
+  }
+
+  getVoices() {
+    if (!this.config) return [{ id: 0, name: 'Default' }];
+    const map = this.config.speaker_id_map || {};
+    const voices = Object.entries(map).map(([name, id]) => ({ id, name }));
+    if (voices.length === 0) {
+      return [{ id: 0, name: 'Default' }];
+    }
+    return voices;
+  }
+
+  dispose() {
+    if (this.session) {
+      this.session.release();
+      this.session = null;
+    }
+  }
+}
+
+// ============================================================
+// GENERIC ONNX BACKEND
+// ============================================================
+class GenericOnnxBackend extends TTSBackend {
+  constructor() {
+    super();
+    this.session = null;
+    this.manifest = null;
+    this.sampleRate = 22050;
+  }
+
+  async load(manifest, files) {
+    this.manifest = manifest;
+    this.sampleRate = manifest.sample_rate || 22050;
+
+    const onnxBuffer = files.onnx;
+    this.session = await ort.InferenceSession.create(onnxBuffer, {
+      executionProviders: ['wasm'],
+      graphOptimizationLevel: 'all'
+    });
+    setStatus('Generic model loaded');
+  }
+
+  async synthesize(text, voiceId = 0) {
+    // Generic: just pass text as char codes
+    const inputNames = this.manifest.input_tensors || {};
+    const outputNames = this.manifest.output_tensors || {};
+
+    const charCodes = Array.from(text).map(c => c.charCodeAt(0));
+    const feeds = {};
+
+    const inputName = inputNames.phoneme_ids || 'input';
+    feeds[inputName] = new ort.Tensor('int64', BigInt64Array.from(charCodes.map(BigInt)), [1, charCodes.length]);
+
+    if (inputNames.phoneme_lengths) {
+      feeds[inputNames.phoneme_lengths] = new ort.Tensor('int64', BigInt64Array.from([BigInt(charCodes.length)]), [1]);
+    }
+
+    const result = await this.session.run(feeds);
+    const outputName = outputNames.audio || 'output';
+    const audio = result[outputName].data;
+
+    return { samples: new Float32Array(audio), sampleRate: this.sampleRate };
+  }
+
+  getVoices() {
+    if (this.manifest && this.manifest.voices) {
+      return this.manifest.voices;
+    }
+    return [{ id: 0, name: 'Default' }];
+  }
+
+  dispose() {
+    if (this.session) {
+      this.session.release();
+      this.session = null;
+    }
+  }
+}
+
+// ============================================================
+// BACKEND REGISTRY
+// ============================================================
+const BACKENDS = {
+  piper: PiperBackend,
+  onnx_generic: GenericOnnxBackend,
+};
+
+// ============================================================
+// TTS MANAGER
+// ============================================================
+class TTSManager {
+  constructor() {
+    this.backend = null;
+    this.manifest = null;
+    this.lastText = '';
+    this.lastVoiceId = 0;
+  }
+
+  async loadModel(manifest, files) {
+    // Dispose previous
+    if (this.backend) {
+      this.backend.dispose();
+      this.backend = null;
+    }
+
+    this.manifest = manifest;
+
+    // Select backend
+    const backendType = manifest.backend || manifest.type || 'piper';
+    const BackendClass = BACKENDS[backendType];
+    if (!BackendClass) {
+      throw new Error(`Unknown backend: ${backendType}`);
+    }
+
+    this.backend = new BackendClass();
+    await this.backend.load(manifest, files);
+
+    // Update voice dropdown
+    this.updateVoiceDropdown();
+  }
+
+  updateVoiceDropdown() {
+    const select = document.getElementById('voiceSelect');
+    select.innerHTML = '';
+
+    // First add voices from manifest
+    if (this.manifest && this.manifest.voices && this.manifest.voices.length > 0) {
+      for (const v of this.manifest.voices) {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.name;
+        select.appendChild(opt);
+      }
+    }
+
+    // Then add/override with backend voices
+    if (this.backend) {
+      const backendVoices = this.backend.getVoices();
+      if (backendVoices.length > 0 && !(backendVoices.length === 1 && backendVoices[0].name === 'Default')) {
+        select.innerHTML = '';
+        for (const v of backendVoices) {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.name;
+          select.appendChild(opt);
+        }
+      }
+    }
+
+    // Ensure at least one option
+    if (select.options.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = 0;
+      opt.textContent = 'Default';
+      select.appendChild(opt);
+    }
+
+    select.disabled = false;
+  }
+
+  async speak(text, voiceId = null) {
+    if (!this.backend) {
+      setStatus('No model loaded! Click "Load Model Files..." first.');
+      return;
+    }
+
+    if (voiceId === null) {
+      voiceId = parseInt(document.getElementById('voiceSelect').value) || 0;
+    }
+
+    this.lastText = text;
+    this.lastVoiceId = voiceId;
+
+    setStatus(`Speaking: "${text.substring(0, 40)}${text.length > 40 ? '...' : ''}"`);
+
+    try {
+      const { samples, sampleRate } = await this.backend.synthesize(text, voiceId);
+      playAudio(samples, sampleRate);
+      setStatus('Ready');
+    } catch (e) {
+      console.error('TTS error:', e);
+      setStatus(`Error: ${e.message}`);
+    }
+  }
+
+  getVoices() {
+    if (!this.backend) return [];
+    return this.backend.getVoices();
+  }
+
+  isLoaded() {
+    return this.backend !== null;
+  }
+}
+
+const ttsManager = new TTSManager();
+
+// ============================================================
+// MODEL FILE LOADING
+// ============================================================
+async function handleModelFiles(fileList) {
+  if (!fileList || fileList.length === 0) return;
+
+  showLoading('Reading model files...');
+  setProgress(10);
+
+  try {
+    // Index files by name
+    const fileMap = {};
+    for (const file of fileList) {
+      // Get just the filename (strip directory path)
+      const name = file.name;
+      fileMap[name] = file;
+
+      // Also index by relative path for nested structures
+      const relPath = file.webkitRelativePath || file.name;
+      fileMap[relPath] = file;
+    }
+
+    // Find manifest.json
+    let manifestFile = null;
+    for (const key of Object.keys(fileMap)) {
+      if (key.endsWith('manifest.json')) {
+        manifestFile = fileMap[key];
+        break;
+      }
+    }
+
+    let manifest;
+    let files = {};
+
+    if (manifestFile) {
+      // Load via manifest
+      setProgress(20);
+      setLoadingStatus('Parsing manifest...');
+      const manifestText = await manifestFile.text();
+      manifest = JSON.parse(manifestText);
+
+      // Load files specified in manifest
+      const fileEntries = manifest.files || {};
+      const onnxFileName = fileEntries.onnx || manifest.onnx_file || 'model.onnx';
+      const configFileName = fileEntries.config || null;
+
+      // Find ONNX file
+      setProgress(30);
+      setLoadingStatus('Loading ONNX model...');
+      const onnxFile = findFile(fileMap, onnxFileName);
+      if (!onnxFile) throw new Error(`ONNX file not found: ${onnxFileName}`);
+      files.onnx = await onnxFile.arrayBuffer();
+
+      // Find config file (for Piper)
+      if (configFileName) {
+        setProgress(60);
+        setLoadingStatus('Loading config...');
+        const configFile = findFile(fileMap, configFileName);
+        if (configFile) {
+          files.config = await configFile.arrayBuffer();
+        }
+      } else {
+        // Try to find .onnx.json automatically
+        const autoConfig = findFile(fileMap, onnxFileName + '.json') || findFile(fileMap, 'model.onnx.json');
+        if (autoConfig) {
+          files.config = await autoConfig.arrayBuffer();
+        }
+      }
+    } else {
+      // No manifest — auto-detect files
+      setLoadingStatus('No manifest found, auto-detecting...');
+      manifest = { backend: 'piper', sample_rate: 22050 };
+
+      // Find .onnx file
+      let onnxFile = null;
+      let configFile = null;
+      for (const key of Object.keys(fileMap)) {
+        if (key.endsWith('.onnx') && !key.endsWith('.onnx.json')) {
+          onnxFile = fileMap[key];
+        }
+        if (key.endsWith('.onnx.json')) {
+          configFile = fileMap[key];
+        }
+      }
+
+      if (!onnxFile) throw new Error('No .onnx file found in selected files');
+
+      setProgress(30);
+      setLoadingStatus('Loading ONNX model...');
+      files.onnx = await onnxFile.arrayBuffer();
+
+      if (configFile) {
+        setProgress(60);
+        setLoadingStatus('Loading config...');
+        files.config = await configFile.arrayBuffer();
+      }
+    }
+
+    // Load the model
+    setProgress(70);
+    setLoadingStatus('Initializing TTS engine...');
+    await ttsManager.loadModel(manifest, files);
+
+    setProgress(100);
+    const modelName = manifest.name || 'Unnamed Model';
+    document.getElementById('modelName').textContent = modelName;
+    document.getElementById('statusEngine').textContent = (manifest.backend || 'piper').toUpperCase();
+    setStatus(`Model "${modelName}" loaded successfully`);
+
+    hideLoading();
+  } catch (e) {
+    console.error('Model load error:', e);
+    setStatus(`Error loading model: ${e.message}`);
+    hideLoading();
+  }
+}
+
+function findFile(fileMap, targetName) {
+  // Direct match
+  if (fileMap[targetName]) return fileMap[targetName];
+  // Search by filename ending
+  for (const key of Object.keys(fileMap)) {
+    if (key.endsWith('/' + targetName) || key === targetName) {
+      return fileMap[key];
+    }
+  }
+  return null;
+}
+
+// ============================================================
+// SERVER MODEL LOADING
+// ============================================================
+let serverModels = [];
+
+async function fetchServerModels() {
+  try {
+    const resp = await fetch('/api/models');
+    if (!resp.ok) return;
+    serverModels = await resp.json();
+
+    const select = document.getElementById('serverModelSelect');
+    // Clear existing options beyond the placeholder
+    select.innerHTML = '<option value="">-- Select from server --</option>';
+
+    for (const model of serverModels) {
+      const opt = document.createElement('option');
+      opt.value = model.id;
+      const sizeStr = model.onnx_size_mb ? ` (${model.onnx_size_mb} MB)` : '';
+      opt.textContent = `${model.name}${sizeStr}`;
+      select.appendChild(opt);
+    }
+
+    if (serverModels.length > 0) {
+      setStatus(`Found ${serverModels.length} model(s) on server. Select one to load.`);
+    }
+  } catch (e) {
+    // Not running on server, file picker only — that's fine
+    console.log('No server API available (file:// mode or server down)');
+  }
+}
+
+function onServerModelSelect() {
+  const select = document.getElementById('serverModelSelect');
+  if (select.value) {
+    loadSelectedServerModel();
+  }
+}
+
+async function loadSelectedServerModel() {
+  const select = document.getElementById('serverModelSelect');
+  const modelId = select.value;
+  if (!modelId) return;
+
+  const model = serverModels.find(m => m.id === modelId);
+  if (!model) return;
+
+  showLoading('Fetching model from server...');
+  setProgress(5);
+
+  try {
+    // Fetch manifest if available
+    let manifest;
+    if (model.has_manifest) {
+      setLoadingStatus('Loading manifest...');
+      const resp = await fetch(`${model.path}/manifest.json`);
+      manifest = await resp.json();
+    } else {
+      manifest = { backend: 'piper', sample_rate: 22050 };
+    }
+
+    // Determine filenames
+    const fileEntries = manifest.files || {};
+    const onnxFileName = fileEntries.onnx || model.onnx_file || 'model.onnx';
+    const configFileName = fileEntries.config || model.config_file || null;
+
+    // Fetch ONNX model with progress
+    setProgress(10);
+    setLoadingStatus(`Downloading ${onnxFileName}...`);
+    const onnxResp = await fetch(`${model.path}/${onnxFileName}`);
+
+    let onnxBuffer;
+    if (onnxResp.headers.get('Content-Length')) {
+      // Stream with progress
+      const totalSize = parseInt(onnxResp.headers.get('Content-Length'));
+      const reader = onnxResp.body.getReader();
+      const chunks = [];
+      let received = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        const pct = 10 + Math.floor((received / totalSize) * 55);
+        setProgress(pct);
+        setLoadingStatus(`Downloading ${onnxFileName}... ${(received / 1024 / 1024).toFixed(1)} / ${(totalSize / 1024 / 1024).toFixed(1)} MB`);
+      }
+
+      // Combine chunks
+      onnxBuffer = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) {
+        onnxBuffer.set(chunk, offset);
+        offset += chunk.length;
+      }
+      onnxBuffer = onnxBuffer.buffer;
+    } else {
+      onnxBuffer = await onnxResp.arrayBuffer();
+      setProgress(65);
+    }
+
+    // Fetch config
+    const files = { onnx: onnxBuffer };
+    if (configFileName) {
+      setProgress(68);
+      setLoadingStatus('Loading config...');
+      try {
+        const configResp = await fetch(`${model.path}/${configFileName}`);
+        if (configResp.ok) {
+          files.config = await configResp.arrayBuffer();
+        }
+      } catch (e) { /* config optional */ }
+    } else {
+      // Auto-detect .onnx.json
+      try {
+        const autoResp = await fetch(`${model.path}/${onnxFileName}.json`);
+        if (autoResp.ok) {
+          files.config = await autoResp.arrayBuffer();
+        }
+      } catch (e) { /* optional */ }
+    }
+
+    // Initialize
+    setProgress(70);
+    setLoadingStatus('Initializing TTS engine...');
+    await ttsManager.loadModel(manifest, files);
+
+    setProgress(100);
+    const modelName = manifest.name || model.name || 'Unnamed Model';
+    document.getElementById('modelName').textContent = modelName;
+    document.getElementById('statusEngine').textContent = (manifest.backend || 'piper').toUpperCase();
+    setStatus(`Model "${modelName}" loaded successfully`);
+
+    hideLoading();
+  } catch (e) {
+    console.error('Server model load error:', e);
+    setStatus(`Error loading model: ${e.message}`);
+    hideLoading();
+  }
+}
+
+// ============================================================
+// INSULT BANK (for Random Insult)
+// ============================================================
+const INSULTS = [
+  "Fuck you!", "Shut up!", "Asshole!", "Go to hell!", "Hey, monkey face!",
+  "You suck!", "Eat shit!", "Dumbass!", "Jackass!", "Loser!",
+  "What the hell do you want?", "I'm going to kick your ass!",
+  "You're an idiot!", "Kiss my ass!", "You make me sick!",
+  "Are you stupid or something?", "Your mother was a hamster!",
+  "I fart in your general direction!", "You smell like a wet dog!",
+  "Go play in traffic!", "I've seen smarter sandwiches",
+  "Is that your face or did your neck throw up?",
+  "My dog is smarter than you", "That's the dumbest thing I've ever heard",
+  "You fight like a dairy farmer",
+  "You're so ugly, when you were born the doctor slapped your mother",
+  "If brains were dynamite, you wouldn't have enough to blow your nose",
+  "You're about as useful as a screen door on a submarine",
+  "I'd agree with you but then we'd both be wrong",
+  "You're the reason they put instructions on shampoo bottles",
+];
+
+// ============================================================
+// UI ACTIONS
+// ============================================================
+function speak(btn) {
+  const text = (typeof btn === 'object' && btn.textContent) ? btn.textContent.trim() : String(btn);
+  ttsManager.speak(text);
+}
+
+function speakPrefix(prefix) {
+  const name = document.getElementById('textInput').value.trim();
+  const text = name ? `${prefix} ${name}` : prefix;
+  ttsManager.speak(text);
+}
+
+function sayCustomText() {
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if (text) {
+    ttsManager.speak(text);
+  } else {
+    setStatus('Type something first!');
+  }
+}
+
+function sayMainInput() {
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if (text) {
+    ttsManager.speak(text);
+  } else {
+    setStatus('Type something first!');
+  }
+}
+
+function speakTalkToName() {
+  const name = document.getElementById('talkToInput').value.trim();
+  const text = name ? `Hi can I talk to ${name}` : 'Hi can I talk to someone';
+  ttsManager.speak(text);
+}
+
+function speakTalkTo() {
+  const name = document.getElementById('talkToInput').value.trim();
+  const text = name ? `Hi can I talk to ${name} please?` : 'Hi can I talk to someone please?';
+  ttsManager.speak(text);
+}
+
+function speakThisIs() {
+  const name = document.getElementById('thisIsInput').value.trim();
+  const text = name ? `This is ${name}` : 'This is';
+  ttsManager.speak(text);
+}
+
+function speakIm() {
+  const name = document.getElementById('thisIsInput').value.trim();
+  const text = name ? `I'm ${name}` : `I'm`;
+  ttsManager.speak(text);
+}
+
+const RANDOM_NAMES = [
+  "John", "Mike", "Dave", "Steve", "Bob", "Jim", "Tom", "Bill",
+  "Joe", "Frank", "Chris", "Dan", "Mark", "Paul", "Rick",
+  "Lisa", "Mary", "Karen", "Susan", "Linda", "Jennifer", "Amy",
+  "Sarah", "Jessica", "Nancy"
+];
+
+function speakRandomName() {
+  const name = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+  ttsManager.speak(`Is ${name} there?`);
+}
+
+function sayQuickBox(n) {
+  const input = document.getElementById('qb' + n);
+  const text = input ? input.value.trim() : '';
+  if (text) {
+    ttsManager.speak(text);
+  } else {
+    setStatus('Quick box is empty!');
+  }
+}
+
+function clearText() {
+  document.getElementById('textInput').value = '';
+}
+
+function randomInsult() {
+  const insult = INSULTS[Math.floor(Math.random() * INSULTS.length)];
+  document.getElementById('textInput').value = insult;
+  ttsManager.speak(insult);
+}
+
+function playSicko() {
+  if (!SFX.sicko) generateSFX();
+  if (SFX.sicko) {
+    playAudio(SFX.sicko.samples, SFX.sicko.sampleRate);
+    setStatus('Sicko noise!');
+  }
+}
+
+function playBuzzer() {
+  if (!SFX.buzzer) generateSFX();
+  if (SFX.buzzer) {
+    playAudio(SFX.buzzer.samples, SFX.buzzer.sampleRate);
+    setStatus('BZZZZT!');
+  }
+}
+
+function repeatLast() {
+  if (ttsManager.lastText) {
+    ttsManager.speak(ttsManager.lastText, ttsManager.lastVoiceId);
+  } else {
+    setStatus('Nothing to repeat');
+  }
+}
+
+function onVoiceChange() {
+  const voiceId = parseInt(document.getElementById('voiceSelect').value) || 0;
+  setStatus(`Voice changed to ID ${voiceId}`);
+}
+
+function restartTTS() {
+  if (ttsManager.backend) {
+    ttsManager.backend.dispose();
+    ttsManager.backend = null;
+  }
+  document.getElementById('modelName').textContent = '(no model loaded)';
+  document.getElementById('statusEngine').textContent = 'No Engine';
+  document.getElementById('voiceSelect').innerHTML = '<option value="0">Default</option>';
+  document.getElementById('voiceSelect').disabled = true;
+  document.getElementById('serverModelSelect').value = '';
+  setStatus('TTS engine reset. Load a model to begin.');
+}
+
+// ===== Options =====
+function toggleOptions() {
+  const panel = document.getElementById('optionsPanel');
+  panel.classList.toggle('visible');
+}
+
+// ===== Sliders =====
+document.getElementById('speedSlider').addEventListener('input', function() {
+  document.getElementById('speedValue').textContent = this.value;
+});
+document.getElementById('noiseSlider').addEventListener('input', function() {
+  document.getElementById('noiseValue').textContent = this.value;
+});
+document.getElementById('noiseWSlider').addEventListener('input', function() {
+  document.getElementById('noiseWValue').textContent = this.value;
+});
+
+// ===== About Dialog =====
+function showAbout() {
+  document.getElementById('aboutDialog').classList.add('visible');
+}
+
+function hideAbout() {
+  document.getElementById('aboutDialog').classList.remove('visible');
+}
+
+// Close about dialog on backdrop click
+document.getElementById('aboutDialog').addEventListener('click', function(e) {
+  if (e.target === this) hideAbout();
+});
+
+// ===== Status =====
+function setStatus(msg) {
+  document.getElementById('statusText').textContent = msg;
+}
+
+// ===== Loading =====
+function showLoading(msg) {
+  document.getElementById('loadingOverlay').classList.add('visible');
+  document.getElementById('loadingStatus').textContent = msg || 'Loading...';
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('visible');
+}
+
+function setProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function setLoadingStatus(msg) {
+  document.getElementById('loadingStatus').textContent = msg;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  // Pre-init audio context on first click
+  document.addEventListener('click', () => {
+    getAudioContext();
+    generateSFX();
+  }, { once: true });
+
+  // Set ONNX runtime WASM paths
+  if (typeof ort !== 'undefined') {
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
+    setStatus('Ready - Load a model to begin');
+    document.getElementById('statusEngine').textContent = 'ONNX Ready';
+  } else {
+    setStatus('Warning: ONNX Runtime not loaded. Check your internet connection.');
+  }
+
+  // Try to discover models from server (works when served via server.py)
+  fetchServerModels();
+});
+
+// ============================================================
+// EXPOSE TO GLOBAL SCOPE (needed because script is type="module")
+// ============================================================
+window.speak = speak;
+window.speakPrefix = speakPrefix;
+window.sayCustomText = sayCustomText;
+window.sayMainInput = sayMainInput;
+window.speakTalkToName = speakTalkToName;
+window.speakTalkTo = speakTalkTo;
+window.speakThisIs = speakThisIs;
+window.speakIm = speakIm;
+window.speakRandomName = speakRandomName;
+window.sayQuickBox = sayQuickBox;
+window.clearText = clearText;
+window.randomInsult = randomInsult;
+window.playSicko = playSicko;
+window.playBuzzer = playBuzzer;
+window.repeatLast = repeatLast;
+window.stopSpeaking = stopSpeaking;
+window.onVoiceChange = onVoiceChange;
+window.restartTTS = restartTTS;
+window.toggleOptions = toggleOptions;
+window.showAbout = showAbout;
+window.hideAbout = hideAbout;
+window.handleModelFiles = handleModelFiles;
+window.onServerModelSelect = onServerModelSelect;
+window.loadSelectedServerModel = loadSelectedServerModel;
+</script>
+
+</body>
+</html>
